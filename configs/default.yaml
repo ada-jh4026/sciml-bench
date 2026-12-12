@@ -1,0 +1,38 @@
+# 修改实验设置时也改组名，避免不同配置混入同一组。
+exp_group: burgers_fbpinn_quota
+seed: 11
+
+problem:
+  name: burgers_1d          # poisson_1d | multiscale_1d | burgers_1d
+  bc_mode: hard             # hard | soft
+  nu: 0.03
+  omega1: 3.141592653589793
+  omega2: 25.132741228718345
+
+model:
+  name: fbpinn              # single_pinn | fbpinn
+  hidden_dim: 16
+  num_layers: 2             # 隐藏层数
+  activation: tanh          # tanh | relu | silu
+  num_subdomains: 4         # 单网络也按这个数量等分统计
+  overlap_ratio: 1.9        # 完整支集宽度 / 相邻中心距离，须大于 1
+
+sampler:
+  name: subdomain_quota_rad # uniform | global_rad | subdomain_quota_rad
+  resample_every: 50
+  warmup_steps: 200
+  candidate_pool_size: 2000
+  k: 1.0
+  c: 1.0
+  grad_alpha: 0.0
+  min_quota_ratio: 0.4      # 向上取整后均分保底点，余数随机分给不同子域
+
+training:
+  num_points: 128
+  adam_steps: 1000
+  lr: 0.003
+  lbfgs_steps: 0            # 大于 0 时，固定最后一批点做 L-BFGS
+  bc_weight: 10.0           # 只对 soft 生效
+  eval_every: 50
+  center_fraction: 0.2
+  num_threads: 1            # 小网络在 CPU 上默认单线程
